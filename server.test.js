@@ -16,5 +16,7 @@ test('relay', async t => {
   while (!got.includes('data:')) got += dec.decode((await rd.read()).value);
   assert.match(got, /data: \{"l":\[1\]\}/);
   assert.deepEqual(await (await fetch(d)).json(), { l: [1] });
+  assert.equal((await fetch(u + '/api/bad', { method: 'POST', body: '{"c":"x","q":"y","a":"z"}' })).status, 204);
+  assert.equal((await fetch(u + '/api/bad', { method: 'POST', body: 'no' })).status, 400);
   await rd.cancel();
 });

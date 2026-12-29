@@ -81,6 +81,16 @@ export const server = http.createServer((req, res) => {
     }
     return end(res, 405);
   }
+  if (path === '/api/bad' && req.method === 'POST') { // a host marked a question as wrong: one log line, nothing about the person
+    const ip = ipOf(req), w = (writes.get(ip) || 0) + 20; writes.set(ip, w);
+    if (w > IP_WRITES) return end(res, 429);
+    let b = '';
+    req.on('data', c => { if (b.length < 2000) b += c; });
+    req.on('end', () => {
+      try { const o = JSON.parse(b), s = x => String(x ?? '').slice(0, 200); console.log('BAD_QUESTION ' + JSON.stringify({ c: s(o.c), q: s(o.q), a: s(o.a) })); end(res, 204); } catch { end(res, 400); }
+    });
+    return;
+  }
   const f = files.get(path);
   if (!f) return end(res, 404, 'الصفحة مش موجودة', { 'content-type': 'text/plain; charset=utf-8' });
   if (req.method !== 'GET' && req.method !== 'HEAD') return end(res, 405);
