@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: khod-el-ard
+    runtime: node
+    region: frankfurt
+    plan: free
+    buildCommand: "true"
+    startCommand: node server.js
+    healthCheckPath: /healthz

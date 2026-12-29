@@ -1,0 +1,9 @@
+{
+  "name": "khod-el-ard",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "خود الأرض: Arabic two-team trivia party game",
+  "scripts": { "start": "node server.js", "test": "node --test" },
+  "engines": { "node": ">=20" }
+}
