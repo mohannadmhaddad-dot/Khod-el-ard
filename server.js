@@ -8,7 +8,7 @@ import { gzipSync } from 'node:zlib';
 
 const ROOT = new URL('./public/', import.meta.url).pathname;
 const TTL = 6 * 3600e3, MAX_DOCS = 20000, MAX_BODY = 64 * 1024, MAX_STREAMS = 5000, IP_STREAMS = 60, IP_WRITES = 900; // writes per minute
-const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.woff2': 'font/woff2', '.png': 'image/png', '.svg': 'image/svg+xml', '.txt': 'text/plain; charset=utf-8', '.webmanifest': 'application/manifest+json' };
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.woff2': 'font/woff2', '.png': 'image/png', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.txt': 'text/plain; charset=utf-8', '.webmanifest': 'application/manifest+json' };
 
 const files = new Map();
 const load = (dir, base = '/') => {
@@ -95,7 +95,7 @@ export const server = http.createServer((req, res) => {
   if (!f) return end(res, 404, 'الصفحة مش موجودة', { 'content-type': 'text/plain; charset=utf-8' });
   if (req.method !== 'GET' && req.method !== 'HEAD') return end(res, 405);
   const gz = f.gz && /\bgzip\b/.test(req.headers['accept-encoding'] || '');
-  res.writeHead(200, { ...HEAD, 'content-type': f.type, vary: 'accept-encoding', 'cache-control': path.startsWith('/f/') ? 'public, max-age=31536000, immutable' : 'no-cache', ...(gz && { 'content-encoding': 'gzip' }) });
+  res.writeHead(200, { ...HEAD, 'content-type': f.type, vary: 'accept-encoding', 'cache-control': /^\/[fp]\//.test(path) ? 'public, max-age=31536000, immutable' : 'no-cache', ...(gz && { 'content-encoding': 'gzip' }) });
   res.end(req.method === 'HEAD' ? '' : gz ? f.gz : f.body);
 });
 

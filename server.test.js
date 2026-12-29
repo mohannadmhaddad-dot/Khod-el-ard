@@ -7,6 +7,11 @@ test('relay', async t => {
   const u = `http://127.0.0.1:${server.address().port}`, d = u + '/api/cmd/abcdefghjkmn';
   assert.equal((await fetch(u)).status, 200);
   assert.equal((await fetch(u + '/../server.js')).status, 404);
+  // every photo question has its picture and its credit
+  const page = await (await fetch(u)).text(), ids = [...page.matchAll(/@p(\d+)\|/g)].map(m => m[1]);
+  assert.ok(ids.length >= 79 && new Set(ids).size === ids.length);
+  for (const i of ids) { const r = await fetch(`${u}/p/${i}.webp`); assert.equal(r.status, 200, 'photo ' + i); assert.equal(r.headers.get('content-type'), 'image/webp'); await r.arrayBuffer(); }
+  assert.equal((await (await fetch(u + '/credits.html')).text()).split('<li>').length - 1, ids.length);
   assert.equal((await fetch(d)).status, 404);
   assert.equal((await fetch(u + '/api/cmd/short', { method: 'PUT', body: '{}' })).status, 404);
   assert.equal((await fetch(d, { method: 'PUT', body: 'nope' })).status, 400);
