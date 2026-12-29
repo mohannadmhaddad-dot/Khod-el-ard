@@ -5,6 +5,7 @@
 - `npm start` بتشغّل الموقع على http://localhost:3000 (Node 20 أو أحدث، بلا أي مكتبات)
 - `npm test` بتفحص السيرفر
 - الأسئلة موجودة بـ `public/index.html` جوّا `<script id="data">`: كل فئة سطرين، `#الاسم!السؤال` وبعدها `سؤال|جواب;سؤال|جواب`
+- لزيادة فئة: سطرين بالـ`data`، واسمها بـ`GROUPS`. الشرح بـ`INFO` والرسمة بـ`public/art.js` اختياريين
 - الألعاب محفوظة بالذاكرة بس، فلازم يكون في نسخة وحدة (instance) من السيرفر
 
 الخطوط: Changa (رخصة SIL OFL، بـ `public/f`) وأعلام Twemoji (رسومات CC-BY 4.0، Twitter وغيرها). مكتبة QR: qrcode-generator (MIT).
