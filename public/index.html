@@ -221,10 +221,10 @@ setInterval(()=>{const now=performance.now(),dt=Math.min(1,(now-was)/1000);was=n
 // ---- live link: the phone appends to cmd/<code>; this screen runs it and mirrors its state to state/<code> ----
 let sub='',off=null,busy=false,sent='';
 const mirror=async()=>{if(!db||busy||!S.live||isHost())return;busy=true;try{for(;;){const{deck,left,...r}=S,j=JSON.stringify({...r,can:hist.length>0,d:r.d&&{...r.d,clk:[0,0],wait:0}});if(j==sent)break;await db.doc('state/'+S.code).set({j});sent=j}}catch{}busy=false};
-const listen=()=>{if(!db||isHost()||!S.code||sub==S.code)return;off?.();sub=S.code;sent='';const code=S.code;try{const m=JSON.parse(localStorage.getItem(KEY+'c'));seen=m&&m.c==code?m.id:0}catch{seen=0}
+const listen=()=>{if(!db||isHost()||!S.code||sub==S.code)return;off?.();sub=S.code;sent='';const code=S.code;try{const m=JSON.parse(sessionStorage.getItem(KEY+'c'));seen=m&&m.c==code?m.id:0}catch{seen=0}
  off=db.doc('cmd/'+code).onSnapshot(s=>{const l=s.exists&&s.data().l;if(!Array.isArray(l)||S.code!=code)return;let any=0;
   for(const c of l)if(c&&c.id>seen){seen=c.id;any=1;if(c.a=='hi')S.live=true;else if((c.a=='yes'||c.a=='pass')&&c.k!==S.d?.k);else if(!['peek','code','photos','phc','phx','share'].includes(c.a)&&Object.hasOwn(A,c.a))A[c.a](Number.isInteger(c.n)?c.n:-1)}
-  if(any){try{localStorage.setItem(KEY+'c',JSON.stringify({c:code,id:seen}))}catch{}draw()}},()=>{sub=''})};
+  if(any){try{sessionStorage.setItem(KEY+'c',JSON.stringify({c:code,id:seen}))}catch{}draw()}},()=>{sub=''})};
 let H={},q=Promise.resolve();
 const send=(a,n)=>{if(!H.l)return;const c={id:Math.max(Date.now(),(H.l.at(-1)?.id||0)+1),a};if(n!=null)c.n=n;if(S.d)c.k=S.d.k;H.l=[...H.l,c].slice(-30);const code=H.code;q=q.then(()=>db.doc('cmd/'+code).set({l:H.l})).catch(()=>{H.msg='انقطع الاتصال. تأكد من الإنترنت وامسح الرمز مرة تانية.';H.st=0;draw()})};
 const join=async()=>{const code=location.hash.slice(6);if(H.code==code||db===undefined)return;H={code,msg:'عم نتصل باللعبة…'};
@@ -236,7 +236,7 @@ const draw=top=>{const h=isHost();if(h)join();
  fit();if(top)scrollTo(0,0);if(h)return;listen();mirror();keep()};
 const fit=()=>{app.style.zoom=1;if(isHost()||innerWidth<900||innerWidth<innerHeight)return;for(let i=0,z=1;i<3;i++){const k=innerHeight/app.getBoundingClientRect().height;if(k>=1)break;z=Math.max(.45,z*k*.995);app.style.zoom=z}};
 addEventListener('resize',()=>fit());document.fonts?.ready.then(()=>fit());
-const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify({S,hist}))}catch{}};
+const keep=()=>{try{sessionStorage.setItem(KEY,JSON.stringify({S,hist}));localStorage.setItem(KEY+'d',JSON.stringify(S.deck))}catch{}};
 addEventListener('pagehide',()=>{if(!isHost())keep()});
 app.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const{a,n}=b.dataset;if(isHost()){send(a,n!=null?+n:null);if(a=='yes'||a=='pass')app.querySelectorAll('.jd button').forEach(x=>x.disabled=true);return}
  const v=S.v;A[a](n!=null?+n:-1);draw(v!=S.v)});
@@ -250,7 +250,9 @@ addEventListener('hashchange',()=>draw(1));
 addEventListener('relink',()=>{if(isHost()){if(H.l){const{l,code}=H;q=q.then(()=>DB.doc('cmd/'+code).set({l})).catch(()=>{})}}else{sent='';mirror()}});
 let lock;const awake=async()=>{try{if(document.visibilityState=='visible'&&(!lock||lock.released))lock=await navigator.wakeLock?.request('screen')}catch{}};
 addEventListener('click',awake);document.addEventListener('visibilitychange',awake);
-const boot=d=>{let o=d&&d.S?d:null;if(!o)try{o=JSON.parse(localStorage.getItem(KEY))}catch{}
+const boot=d=>{let o=null;
+ // opening the link always starts a new game; only a refresh brings the running one back. Seen questions are remembered either way.
+ try{localStorage.removeItem(KEY);if(performance.getEntriesByType('navigation')[0]?.type!='navigate')o=JSON.parse(sessionStorage.getItem(KEY));else sessionStorage.clear();S.deck=JSON.parse(localStorage.getItem(KEY+'d'))||{}}catch{}
  if(o&&o.S&&V[o.S.v]&&!isHost()){S={...fresh(),...o.S};hist=o.hist||[];if(['الفريق البرتقالي','الفريق الرمادي','الفريق الأخضر'].includes(S.t[0]))S.t[0]='الفريق الأحمر';if(S.t[1]=='الفريق الأزرق')S.t[1]='الفريق الأخضر';if(S.v=='duel'&&S.d.ph!='end')S.pause=true}draw();
  db=DB;draw()};
 boot();
